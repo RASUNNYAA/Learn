@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LAB 1.6 - ใบสมัครงาน</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px 16px;
+        background: #f5f5f5;
+        color: #333;
+        font-family: Arial, sans-serif;
+      }
+      main {
+        max-width: 430px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 24px;
+      }
+      .intro {
+        margin: 0 0 20px;
+        line-height: 1.6;
+      }
+      .card {
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 20px;
+        background: #e8e4e2;
+        box-shadow: 0 4px 12px #00000014;
+      }
+      .card-heading {
+        margin-bottom: 18px;
+        text-align: center;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: #ee4d2d;
+        font-size: 25px;
+        font-weight: bold;
+      }
+      .bag {
+        position: relative;
+        display: inline-block;
+        width: 25px;
+        height: 22px;
+        border-radius: 4px;
+        background: #ee4d2d;
+      }
+      .bag::before {
+        position: absolute;
+        top: -8px;
+        left: 7px;
+        width: 9px;
+        height: 10px;
+        border: 3px solid #ee4d2d;
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
+        content: "";
+      }
+      .card-heading h2 {
+        margin: 4px 0 0;
+        color: #222;
+        font-size: 25px;
+      }
+      .field {
+        display: grid;
+        grid-template-columns: 112px minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      label {
+        font-size: 14px;
+        font-weight: bold;
+      }
+      input {
+        width: 100%;
+        min-width: 0;
+        height: 32px;
+        padding: 5px 8px;
+        border: 1px solid #aaa;
+        border-radius: 3px;
+        background: #fff;
+        font: inherit;
+      }
+      button {
+        margin-top: 18px;
+        padding: 9px 16px;
+        border: 0;
+        border-radius: 4px;
+        background: #ee4d2d;
+        color: white;
+        font: inherit;
+        cursor: pointer;
+      }
+      button[type="reset"] {
+        margin-left: 6px;
+        background: #777;
+      }
+      #result {
+        margin-top: 18px;
+        padding: 14px;
+        border-radius: 8px;
+        background: white;
+        color: #c0392b;
+        line-height: 1.8;
+        white-space: pre-wrap;
+      }
+      @media (max-width: 380px) {
+        .card {
+          padding: 16px 12px;
+        }
+        .field {
+          grid-template-columns: 100px minmax(0, 1fr);
+          gap: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>LAB 1.6 ใบสมัครงาน</h1>
+      <p class="intro">
+        กรอกข้อมูลด้วยแป้นพิมพ์ แล้วกดปุ่มเพื่อแสดงผล
+      </p>
+
+      <form id="applicationForm" class="card">
+        <div class="card-heading">
+          <div class="brand"><span class="bag" aria-hidden="true"></span>สมัครงาน</div>
+          <h2>ใบสมัครงาน</h2>
+        </div>
+
+        <div class="field">
+          <label for="firstName">ชื่อ</label>
+          <input id="firstName" name="firstName" type="text" required />
+        </div>
+        <div class="field">
+          <label for="lastName">นามสกุล</label>
+          <input id="lastName" name="lastName" type="text" required />
+        </div>
+        <div class="field">
+          <label for="age">อายุ</label>
+          <input id="age" name="age" type="number" min="1" max="120" required />
+        </div>
+        <div class="field">
+          <label for="education">วุฒิการศึกษา</label>
+          <input id="education" name="education" type="text" required />
+        </div>
+        <div class="field">
+          <label for="oldWorkplace">สถานที่ทำงานเดิม</label>
+          <input id="oldWorkplace" name="oldWorkplace" type="text" required />
+        </div>
+        <div class="field">
+          <label for="newWorkplace">สถานที่ทำงานใหม่ (ถ้ามี)</label>
+          <input id="newWorkplace" name="newWorkplace" type="text" />
+        </div>
+
+        <button type="submit">แสดงผล</button>
+        <button type="reset">ล้างข้อมูล</button>
+        <section id="result" aria-live="polite" hidden></section>
+      </form>
+    </main>
+
+    <script>
+      const form = document.getElementById("applicationForm");
+      const result = document.getElementById("result");
+      const fields = [
+        ["firstName", "ชื่อ"],
+        ["lastName", "นามสกุล"],
+        ["age", "อายุ"],
+        ["education", "วุฒิการศึกษา"],
+        ["oldWorkplace", "สถานที่ทำงานเดิม"],
+        ["newWorkplace", "สถานที่ทำงานใหม่"],
+      ];
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        result.textContent = fields
+          .map(([id, label]) => {
+            const value = document.getElementById(id).value.trim();
+            return `${label}: ${value || "-"}`;
+          })
+          .join("\n");
+        result.hidden = false;
+      });
+
+      form.addEventListener("reset", () => {
+        result.textContent = "";
+        result.hidden = true;
+      });
+    </script>
+  </body>
+</html>

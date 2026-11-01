@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LAB 1.5 - แบบฟอร์มข้อมูลนักศึกษา</title>
+    <style>
+      body {
+        max-width: 720px;
+        margin: 32px auto;
+        padding: 0 16px;
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+      }
+      label {
+        display: block;
+        margin-top: 12px;
+        font-weight: bold;
+      }
+      input,
+      textarea {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 8px;
+        font: inherit;
+      }
+      textarea {
+        resize: vertical;
+      }
+      button {
+        margin-top: 16px;
+        margin-right: 8px;
+        padding: 9px 16px;
+        cursor: pointer;
+      }
+      #output {
+        margin-top: 24px;
+        padding: 16px;
+        border: 1px solid #ccc;
+        color: red;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>LAB 1.5 แบบฟอร์มข้อมูลนักศึกษา</h1>
+    <p>กรอกข้อมูลด้านล่าง แล้วกดปุ่มแสดงผล</p>
+
+    <form id="studentForm">
+      <label for="fullname">ชื่อ-นามสกุล</label>
+      <input id="fullname" name="fullname" type="text" required />
+
+      <label for="studentId">รหัสนักศึกษา</label>
+      <input id="studentId" name="studentId" type="text" required />
+
+      <label for="major">สาขาวิชา</label>
+      <input id="major" name="major" type="text" required />
+
+      <label for="university">มหาวิทยาลัย</label>
+      <input id="university" name="university" type="text" required />
+
+      <label for="oldAddress">ที่อยู่เดิม</label>
+      <textarea id="oldAddress" name="oldAddress" rows="2" required></textarea>
+
+      <label for="currentAddress">ที่อยู่ปัจจุบัน</label>
+      <textarea id="currentAddress" name="currentAddress" rows="2" required></textarea>
+
+      <label for="phone">เบอร์โทร</label>
+      <input id="phone" name="phone" type="tel" required />
+
+      <label for="graduatedFrom">จบการศึกษาจาก</label>
+      <input id="graduatedFrom" name="graduatedFrom" type="text" required />
+
+      <label for="workplace">ปัจจุบันทำงานที่</label>
+      <input id="workplace" name="workplace" type="text" required />
+
+      <button type="submit">แสดงผล</button>
+      <button type="reset">ล้างข้อมูล</button>
+    </form>
+
+    <section id="output" aria-live="polite" hidden></section>
+
+    <script>
+      const form = document.getElementById("studentForm");
+      const output = document.getElementById("output");
+      const fields = [
+        ["fullname", "ชื่อ-นามสกุล"],
+        ["studentId", "รหัสนักศึกษา"],
+        ["major", "สาขาวิชา"],
+        ["university", "มหาวิทยาลัย"],
+        ["oldAddress", "ที่อยู่เดิม"],
+        ["currentAddress", "ที่อยู่ปัจจุบัน"],
+        ["phone", "เบอร์โทร"],
+        ["graduatedFrom", "จบการศึกษาจาก"],
+        ["workplace", "ปัจจุบันทำงานที่"],
+      ];
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        output.textContent = fields
+          .map(([id, label]) => `${label}: ${document.getElementById(id).value.trim()}`)
+          .join("\n");
+        output.hidden = false;
+      });
+
+      form.addEventListener("reset", () => {
+        output.textContent = "";
+        output.hidden = true;
+      });
+    </script>
+  </body>
+</html>

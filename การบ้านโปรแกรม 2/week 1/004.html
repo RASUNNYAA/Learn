@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <title>แบบฟอร์มรับข้อมูลขั้นสูง</title>
+    <style>
+      body {
+        font-family: "Sarabun", sans-serif;
+        background-color: #f5f5f5;
+        padding: 20px;
+      }
+      label {
+        font-weight: bold;
+      }
+      input,
+      textarea,
+      select {
+        width: 300px;
+        padding: 8px;
+        margin-bottom: 10px;
+      }
+      button {
+        padding: 10px 20px;
+        margin-right: 10px;
+        background-color: #0077cc;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: #005fa3;
+      }
+      #outputBox {
+        margin-top: 20px;
+        padding: 15px;
+        border: 2px solid #0077cc;
+        background-color: #eef6ff;
+        width: 350px;
+      }
+      .error {
+        color: red;
+        font-style: italic;
+      }
+    </style>
+    <script>
+      function showInfo() {
+        const fullname = document.getElementById("fullname").value.trim();
+        const address = document.getElementById("address").value.trim();
+        const province = document.getElementById("province").value;
+        const errorEl = document.getElementById("error");
+        const outputEl = document.getElementById("outputBox");
+        // Validation
+        if (fullname === "" || address === "" || province === "") {
+          errorEl.textContent = "กรุณากรอกข้อมูลให้ครบทุกช่อง";
+          outputEl.innerHTML = "";
+          return;
+        }
+        errorEl.textContent = "";
+        const result = ` 
+<strong>ข้อมูลผู้ใช้:</strong><br> 
+ชื่อ-นามสกุล: ${fullname}<br> 
+ที่อยู่: ${address}<br> 
+จังหวัด: ${province} 
+`;
+        outputEl.innerHTML = result;
+      }
+      function resetForm() {
+        document.getElementById("fullname").value = "";
+        document.getElementById("address").value = "";
+        document.getElementById("province").value = "";
+        document.getElementById("outputBox").innerHTML = "";
+        document.getElementById("error").textContent = "";
+      }
+    </script>
+  </head>
+  <body>
+    <h2>ฟอร์มลงทะเบียนข้อมูลผู้เรียน</h2>
+    <label for="fullname">ชื่อ-นามสกุล:</label><br />
+    <input type="text" id="fullname" placeholder="ป้อนชื่อ-นามสกุล" /><br />
+    <label for="address">ที่อยู่:</label><br />
+    <textarea id="address" rows="3" placeholder="ป้อนที่อยู่ของคุณ"></textarea
+    ><br />
+    <label for="province">จังหวัด:</label><br />
+    <select id="province">
+      <option value="">-- เลือกจังหวัด --</option>
+      <option value="กรุงเทพมหานคร">กรุงเทพมหานคร</option>
+      <option value="เชียงใหม่">เชียงใหม่</option>
+      <option value="ขอนแก่น">ขอนแก่น</option>
+      <option value="ภูเก็ต">ภูเก็ต</option>
+      <option value="นครราชสีมา">นครราชสีมา</option></select
+    ><br />
+    <button onclick="showInfo()">ตกลง</button>
+    <button onclick="resetForm()">รีเซ็ต</button>
+    <p id="error" class="error"></p>
+    <div id="outputBox"></div>
+  </body>
+</html>

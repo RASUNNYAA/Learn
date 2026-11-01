@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <title>แบบฟอร์มรับข้อมูล</title>
+    <script>
+      function showInfo() {
+        let fullname = document.getElementById("fullname").value;
+        let address = document.getElementById("address").value;
+        let province = document.getElementById("province").value;
+        let output =
+          "สวัสดีคุณ " +
+          fullname +
+          "\nที่อยู่: " +
+          address +
+          "\nจังหวัด: " +
+          province;
+        document.getElementById("output").innerText = output;
+      }
+    </script>
+  </head>
+  <body>
+    <h2>กรุณากรอกข้อมูลของคุณ</h2>
+    <label for="fullname">ชื่อ-นามสกุล:</label><br />
+    <input
+      type="text"
+      id="fullname"
+      placeholder="ป้อนชื่อ-นามสกุล"
+    /><br /><br />
+    <label for="address">ที่อยู่:</label><br />
+    <input type="text" id="address" placeholder="ป้อนที่อยู่" /><br /><br />
+    <label for="province">จังหวัด:</label><br />
+    <input type="text" id="province" placeholder="ป้อนจังหวัด" /><br /><br />
+    <button onclick="showInfo()">ตกลง</button>
+    <pre
+      id="output"
+      style="margin-top: 20px; font-weight: bold; color: navy"
+    ></pre>
+  </body>
+</html>
