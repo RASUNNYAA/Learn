@@ -1,0 +1,92 @@
+<style>
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+  }
+</style>
+
+<template id="clock-template">
+  <style>
+    :host {
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      min-height: 100vh;
+      padding: 24px;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a 55%, #312e81);
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    .clock {
+      padding: 36px 48px;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      border-radius: 24px;
+      background: rgba(15, 23, 42, 0.72);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .label {
+      margin: 0 0 12px;
+      color: #bfdbfe;
+      font-size: 16px;
+      letter-spacing: 0.12em;
+    }
+
+    #time {
+      color: #fff;
+      font-family: Consolas, monospace;
+      font-size: clamp(42px, 10vw, 76px);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 24px rgba(96, 165, 250, 0.55);
+    }
+  </style>
+  <section class="clock" aria-label="นาฬิกาแสดงเวลาปัจจุบัน">
+    <p class="label">เวลาปัจจุบัน</p>
+    <time id="time" role="timer"></time>
+  </section>
+</template>
+
+<script>
+  class ClockBox extends HTMLElement {
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      const template = document.getElementById("clock-template");
+      root.appendChild(template.content.cloneNode(true));
+      this.timeElement = root.querySelector("#time");
+      this.intervalId = null;
+    }
+
+    connectedCallback() {
+      if (this.intervalId !== null) {
+        return;
+      }
+
+      this.updateTime();
+      this.intervalId = window.setInterval(() => this.updateTime(), 1000);
+    }
+
+    disconnectedCallback() {
+      window.clearInterval(this.intervalId);
+      this.intervalId = null;
+    }
+
+    updateTime() {
+      const now = new Date();
+      this.timeElement.textContent = now.toLocaleTimeString("th-TH", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+      this.timeElement.dateTime = now.toISOString();
+    }
+  }
+
+  customElements.define("clock-box", ClockBox);
+</script>
+
+<clock-box></clock-box>

@@ -1,0 +1,278 @@
+<style>
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+  }
+</style>
+
+<template id="registration-form-template">
+  <style>
+    :host {
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      min-height: 100vh;
+      padding: 24px;
+      background: linear-gradient(135deg, #f0fdfa, #dbeafe 55%, #ede9fe);
+      color: #0f172a;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    .panel {
+      box-sizing: border-box;
+      width: min(100%, 560px);
+      padding: 36px;
+      border: 1px solid #fff;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 24px 60px rgba(30, 64, 175, 0.14);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #0f766e;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      margin: 0;
+      color: #0f172a;
+      font-size: clamp(28px, 7vw, 38px);
+    }
+
+    .description {
+      margin: 10px 0 26px;
+      color: #475569;
+      line-height: 1.6;
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      font-weight: 600;
+    }
+
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #5eead4;
+      outline-offset: 3px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 24px;
+      padding: 14px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f766e, #2563eb);
+      color: #fff;
+      font: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    @media (max-width: 480px) {
+      .panel {
+        padding: 26px 22px;
+      }
+    }
+  </style>
+  <main class="panel">
+    <p class="eyebrow">REGISTER</p>
+    <h1>ลงทะเบียน</h1>
+    <p class="description">กรอกชื่อและอีเมล ระบบจะแสดงผลการตรวจสอบทันที</p>
+    <form novalidate>
+      <label for="name">ชื่อ</label>
+      <input id="name" name="name" type="text" autocomplete="name" maxlength="80">
+
+      <label for="email">อีเมล</label>
+      <input id="email" name="email" type="email" autocomplete="email">
+
+      <button type="submit">ตรวจสอบข้อมูล</button>
+    </form>
+    <registration-result></registration-result>
+  </main>
+</template>
+
+<template id="registration-result-template">
+  <style>
+    :host {
+      display: block;
+      margin-top: 22px;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    .message {
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #fff7ed;
+      color: #9a3412;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .message.invalid {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .message.ready {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 14px;
+      margin: 14px 0 0;
+      padding: 16px;
+      border: 1px solid #d1fae5;
+      border-radius: 12px;
+      background: #f8fafc;
+      overflow-wrap: anywhere;
+    }
+
+    dt {
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    dd {
+      margin: 0;
+      color: #0f172a;
+    }
+
+    dl[hidden] {
+      display: none;
+    }
+  </style>
+  <section aria-label="ผลการตรวจสอบการลงทะเบียน">
+    <p class="message" role="status" aria-live="polite"></p>
+    <dl hidden>
+      <dt>ชื่อ</dt>
+      <dd class="result-name"></dd>
+      <dt>อีเมล</dt>
+      <dd class="result-email"></dd>
+    </dl>
+  </section>
+</template>
+
+<script>
+  class RegistrationResult extends HTMLElement {
+    static get observedAttributes() {
+      return ["name", "email", "state"];
+    }
+
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      const template = document.getElementById("registration-result-template");
+      root.appendChild(template.content.cloneNode(true));
+      this.message = root.querySelector(".message");
+      this.details = root.querySelector("dl");
+      this.nameOutput = root.querySelector(".result-name");
+      this.emailOutput = root.querySelector(".result-email");
+    }
+
+    connectedCallback() {
+      this.render();
+    }
+
+    attributeChangedCallback() {
+      if (this.isConnected) {
+        this.render();
+      }
+    }
+
+    render() {
+      const name = this.getAttribute("name") || "";
+      const email = this.getAttribute("email") || "";
+      const state = this.getAttribute("state") || "incomplete";
+      this.message.className = "message";
+      this.details.hidden = true;
+
+      if (state === "incomplete") {
+        this.message.textContent = "กรุณากรอกชื่อและอีเมลให้ครบถ้วน";
+        return;
+      }
+
+      if (state === "invalid-email") {
+        this.message.classList.add("invalid");
+        this.message.textContent = "รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง";
+        return;
+      }
+
+      this.message.classList.add("ready");
+      this.message.textContent = "ข้อมูลครบถ้วน พร้อมสำหรับการลงทะเบียน";
+      this.nameOutput.textContent = name;
+      this.emailOutput.textContent = email;
+      this.details.hidden = false;
+    }
+  }
+
+  class RegistrationForm extends HTMLElement {
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      const template = document.getElementById("registration-form-template");
+      root.appendChild(template.content.cloneNode(true));
+
+      this.form = root.querySelector("form");
+      this.nameInput = root.querySelector("#name");
+      this.emailInput = root.querySelector("#email");
+      this.result = root.querySelector("registration-result");
+
+      this.form.addEventListener("input", () => this.updateResult());
+      this.form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        this.updateResult();
+      });
+    }
+
+    connectedCallback() {
+      this.updateResult();
+    }
+
+    updateResult() {
+      const name = this.nameInput.value.trim();
+      const email = this.emailInput.value.trim();
+      let state = "ready";
+
+      if (!name || !email) {
+        state = "incomplete";
+      } else if (!this.emailInput.validity.valid) {
+        state = "invalid-email";
+      }
+
+      this.result.setAttribute("name", name);
+      this.result.setAttribute("email", email);
+      this.result.setAttribute("state", state);
+    }
+  }
+
+  customElements.define("registration-result", RegistrationResult);
+  customElements.define("registration-form", RegistrationForm);
+</script>
+
+<registration-form></registration-form>

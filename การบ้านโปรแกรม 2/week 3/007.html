@@ -1,0 +1,220 @@
+<style>
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+  }
+</style>
+
+<template id="timer-display-template">
+  <style>
+    :host {
+      display: block;
+    }
+
+    .display {
+      padding: 28px 20px;
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      text-align: center;
+      box-shadow: inset 0 0 28px rgba(59, 130, 246, 0.12);
+    }
+
+    #seconds {
+      font-family: Consolas, monospace;
+      font-size: clamp(52px, 12vw, 82px);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 24px rgba(96, 165, 250, 0.6);
+    }
+
+    .unit {
+      display: block;
+      margin-top: 6px;
+      color: #bfdbfe;
+      font-size: 15px;
+    }
+  </style>
+  <div class="display" role="timer" aria-live="off">
+    <span id="seconds">0.0</span>
+    <span class="unit">วินาที</span>
+  </div>
+</template>
+
+<template id="timer-controller-template">
+  <style>
+    :host {
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      min-height: 100vh;
+      padding: 24px;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a 55%, #312e81);
+      color: #f8fafc;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    .panel {
+      box-sizing: border-box;
+      width: min(100%, 480px);
+      padding: 32px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      background: rgba(30, 41, 59, 0.58);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 24px;
+      font-size: clamp(28px, 7vw, 36px);
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    button {
+      min-width: 150px;
+      padding: 13px 22px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #fff;
+      font: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(1.1);
+    }
+
+    button:focus-visible {
+      outline: 3px solid #bae6fd;
+      outline-offset: 4px;
+    }
+
+    .status {
+      min-height: 24px;
+      margin: 18px 0 0;
+      color: #cbd5e1;
+    }
+  </style>
+  <main class="panel">
+    <h1>นาฬิกาจับเวลา</h1>
+    <timer-display seconds="0.0"></timer-display>
+    <div class="controls">
+      <button type="button">เริ่ม</button>
+    </div>
+    <p class="status" role="status" aria-live="polite">พร้อมเริ่มจับเวลา</p>
+  </main>
+</template>
+
+<script>
+  class TimerDisplay extends HTMLElement {
+    static get observedAttributes() {
+      return ["seconds"];
+    }
+
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      const template = document.getElementById("timer-display-template");
+      root.appendChild(template.content.cloneNode(true));
+      this.secondsOutput = root.querySelector("#seconds");
+    }
+
+    connectedCallback() {
+      this.render();
+    }
+
+    attributeChangedCallback() {
+      if (this.isConnected) {
+        this.render();
+      }
+    }
+
+    render() {
+      const seconds = Number(this.getAttribute("seconds"));
+      this.secondsOutput.textContent = Number.isFinite(seconds)
+        ? Math.max(0, seconds).toFixed(1)
+        : "0.0";
+    }
+  }
+
+  class TimerController extends HTMLElement {
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      const template = document.getElementById("timer-controller-template");
+      root.appendChild(template.content.cloneNode(true));
+
+      this.display = root.querySelector("timer-display");
+      this.toggleButton = root.querySelector("button");
+      this.status = root.querySelector(".status");
+      this.elapsedMilliseconds = 0;
+      this.startedAt = null;
+      this.intervalId = null;
+
+      this.toggleButton.addEventListener("click", () => {
+        if (this.intervalId === null) {
+          this.start();
+        } else {
+          this.stop();
+        }
+      });
+    }
+
+    connectedCallback() {
+      this.updateDisplay();
+    }
+
+    disconnectedCallback() {
+      this.stop();
+    }
+
+    start() {
+      if (this.intervalId !== null) {
+        return;
+      }
+
+      this.startedAt = performance.now();
+      this.toggleButton.textContent = "หยุด";
+      this.status.textContent = "กำลังจับเวลา";
+      this.intervalId = window.setInterval(() => this.updateDisplay(), 100);
+      this.updateDisplay();
+    }
+
+    stop() {
+      if (this.intervalId === null) {
+        return;
+      }
+
+      this.elapsedMilliseconds += performance.now() - this.startedAt;
+      this.startedAt = null;
+      window.clearInterval(this.intervalId);
+      this.intervalId = null;
+      this.toggleButton.textContent = "เริ่ม";
+      this.status.textContent = "หยุดจับเวลาแล้ว";
+      this.updateDisplay();
+    }
+
+    updateDisplay() {
+      const runningTime =
+        this.startedAt === null ? 0 : performance.now() - this.startedAt;
+      const seconds = (this.elapsedMilliseconds + runningTime) / 1000;
+      this.display.setAttribute("seconds", seconds.toFixed(1));
+    }
+  }
+
+  customElements.define("timer-display", TimerDisplay);
+  customElements.define("timer-controller", TimerController);
+</script>
+
+<timer-controller></timer-controller>

@@ -1,0 +1,222 @@
+<style>
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+  }
+</style>
+
+<template id="age-calculator-template">
+  <style>
+    :host {
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      min-height: 100vh;
+      padding: 24px;
+      background: linear-gradient(135deg, #eff6ff, #dbeafe 50%, #e0e7ff);
+      color: #172554;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    .card {
+      box-sizing: border-box;
+      width: min(100%, 520px);
+      padding: 36px;
+      border: 1px solid #fff;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 24px 60px rgba(30, 64, 175, 0.15);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #4f46e5;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 7vw, 40px);
+    }
+
+    .description {
+      margin: 10px 0 28px;
+      color: #475569;
+      line-height: 1.6;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #818cf8;
+      outline-offset: 3px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      color: #fff;
+      font: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    .result {
+      min-height: 24px;
+      margin: 22px 0 0;
+      color: #1e3a8a;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .result.error {
+      color: #b91c1c;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 26px 22px;
+      }
+    }
+  </style>
+  <main class="card">
+    <p class="eyebrow">Age calculator</p>
+    <h1>คำนวณอายุ</h1>
+    <p class="description">เลือกวันเกิดของคุณ เพื่อคำนวณอายุปัจจุบัน</p>
+    <form novalidate>
+      <label for="birth-date">วัน / เดือน / ปีเกิด</label>
+      <input id="birth-date" type="date">
+      <button type="submit">คำนวณอายุ</button>
+    </form>
+    <p class="result" role="status" aria-live="polite">ผลการคำนวณจะแสดงที่นี่</p>
+  </main>
+</template>
+
+<script>
+  class AgeCalculator extends HTMLElement {
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      const template = document.getElementById("age-calculator-template");
+      root.appendChild(template.content.cloneNode(true));
+
+      const input = root.querySelector("#birth-date");
+      const form = root.querySelector("form");
+      const result = root.querySelector(".result");
+      const today = new Date();
+      input.max = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+      ].join("-");
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        result.classList.remove("error");
+
+        if (!input.value) {
+          result.textContent = "กรุณาเลือกวันเกิด";
+          result.classList.add("error");
+          return;
+        }
+
+        const [year, month, day] = input.value.split("-").map(Number);
+        const birthDate = new Date(year, month - 1, day);
+        const currentDate = new Date();
+        currentDate.setHours(0, 0, 0, 0);
+
+        if (
+          birthDate.getFullYear() !== year ||
+          birthDate.getMonth() !== month - 1 ||
+          birthDate.getDate() !== day ||
+          birthDate > currentDate
+        ) {
+          result.textContent = "กรุณาเลือกวันเกิดที่ถูกต้องและไม่ใช่วันในอนาคต";
+          result.classList.add("error");
+          return;
+        }
+
+        const addMonths = (date, amount) => {
+          const targetMonth = new Date(date.getFullYear(), date.getMonth() + amount, 1);
+          const lastDay = new Date(
+            targetMonth.getFullYear(),
+            targetMonth.getMonth() + 1,
+            0
+          ).getDate();
+          return new Date(
+            targetMonth.getFullYear(),
+            targetMonth.getMonth(),
+            Math.min(date.getDate(), lastDay)
+          );
+        };
+
+        let years = currentDate.getFullYear() - birthDate.getFullYear();
+        let yearAnchor = addMonths(birthDate, years * 12);
+        if (yearAnchor > currentDate) {
+          years--;
+          yearAnchor = addMonths(birthDate, years * 12);
+        }
+
+        let months =
+          (currentDate.getFullYear() - yearAnchor.getFullYear()) * 12 +
+          currentDate.getMonth() -
+          yearAnchor.getMonth();
+        let monthAnchor = addMonths(yearAnchor, months);
+        if (monthAnchor > currentDate) {
+          months--;
+          monthAnchor = addMonths(yearAnchor, months);
+        }
+
+        const days = Math.round(
+          (Date.UTC(
+            currentDate.getFullYear(),
+            currentDate.getMonth(),
+            currentDate.getDate()
+          ) -
+            Date.UTC(
+              monthAnchor.getFullYear(),
+              monthAnchor.getMonth(),
+              monthAnchor.getDate()
+            )) /
+            86400000
+        );
+
+        result.textContent = `อายุ ${years} ปี ${months} เดือน ${days} วัน`;
+      });
+    }
+  }
+
+  customElements.define("age-calculator", AgeCalculator);
+</script>
+
+<age-calculator></age-calculator>

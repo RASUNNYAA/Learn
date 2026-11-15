@@ -1,0 +1,105 @@
+<style>
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+  }
+</style>
+
+<template id="user-display-template">
+  <style>
+    :host {
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      min-height: 100vh;
+      padding: 24px;
+      background: linear-gradient(135deg, #eef2ff, #dbeafe);
+      color: #1e293b;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-sizing: border-box;
+      width: min(100%, 520px);
+      padding: 28px;
+      border: 1px solid #fff;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 20px 50px rgba(49, 46, 129, 0.15);
+    }
+
+    .avatar {
+      display: grid;
+      flex: 0 0 72px;
+      width: 72px;
+      height: 72px;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #0ea5e9);
+      color: #fff;
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    .label {
+      margin: 0 0 6px;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .name {
+      margin: 0;
+      color: #1e1b4b;
+      font-size: clamp(24px, 6vw, 32px);
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <section class="card" aria-label="ข้อมูลผู้ใช้">
+    <div class="avatar" aria-hidden="true"></div>
+    <div>
+      <p class="label">ผู้ใช้</p>
+      <p class="name"></p>
+    </div>
+  </section>
+</template>
+
+<script>
+  class UserDisplay extends HTMLElement {
+    static get observedAttributes() {
+      return ["name"];
+    }
+
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: "open" });
+      const template = document.getElementById("user-display-template");
+      root.appendChild(template.content.cloneNode(true));
+    }
+
+    connectedCallback() {
+      this.render();
+    }
+
+    attributeChangedCallback() {
+      if (this.isConnected) {
+        this.render();
+      }
+    }
+
+    render() {
+      const name = (this.getAttribute("name") || "").trim() || "ผู้ใช้";
+      const firstCharacter = Array.from(name)[0];
+      this.shadowRoot.querySelector(".name").textContent = name;
+      this.shadowRoot.querySelector(".avatar").textContent = firstCharacter;
+    }
+  }
+
+  customElements.define("user-display", UserDisplay);
+</script>
+
+<user-display name="สมชาย"></user-display>

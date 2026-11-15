@@ -1,0 +1,45 @@
+<style>
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+  }
+</style>
+<template id="msg-template">
+  <style>
+    :host {
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      min-height: 100vh;
+      padding: 24px;
+      background: radial-gradient(circle at top left, #155e75, #0f172a 65%);
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    div {
+      padding: 48px;
+      border: 1px solid rgba(103, 232, 249, 0.35);
+      border-radius: 28px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #ecfeff;
+      font-size: clamp(40px, 8vw, 88px);
+      font-weight: 800;
+      text-align: center;
+      text-shadow: 0 0 28px rgba(34, 211, 238, 0.55);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    }
+  </style>
+  <div>สวัสดีผู้ใช้!</div>
+</template>
+<script>
+  class MessageBox extends HTMLElement {
+    constructor() {
+      super();
+      const t = document.getElementById("msg-template").content;
+      this.attachShadow({ mode: "open" }).appendChild(t.cloneNode(true));
+    }
+  }
+  customElements.define("message-box", MessageBox);
+</script>
+<message-box></message-box>
