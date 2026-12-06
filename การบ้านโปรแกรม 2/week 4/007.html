@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ระบบลงทะเบียนนักเรียน</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 20px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 10px;
+        text-align: center;
+      }
+      img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+      }
+      .error {
+        color: red;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>ฟอร์มลงทะเบียนนักเรียน</h2>
+    <form id="studentForm">
+      <label>ชื่อ: <input type="text" id="name" required /></label><br /><br />
+      <label>อายุ: <input type="number" id="age" min="1" required /></label
+      ><br /><br />
+      <label
+        >เลือกรูปภาพ:
+        <input type="file" id="imageFile" accept="image/*" required /></label
+      ><br /><br />
+      <button type="submit">เพิ่มข้อมูล</button>
+      <div id="error" class="error"></div>
+    </form>
+    <h2>รายการนักเรียน</h2>
+    <table id="studentTable">
+      <tr>
+        <th>ลำดับ</th>
+        <th>ชื่อ</th>
+        <th>อายุ</th>
+        <th>รูปภาพ</th>
+      </tr>
+    </table>
+    <script>
+      let count = 0;
+      document
+        .getElementById("studentForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const name = document.getElementById("name").value.trim();
+          const age = document.getElementById("age").value;
+          const fileInput = document.getElementById("imageFile");
+          const file = fileInput.files[0];
+          const errorDiv = document.getElementById("error");
+          if (!name || !age || !file) {
+            errorDiv.textContent = "กรุณากรอกข้อมูลให้ครบทุกช่องและเลือกรูปภาพ";
+            return;
+          }
+          // อ่านรูปเป็น URL ชั่วคราว
+          const reader = new FileReader();
+          reader.onload = function (event) {
+            const imageURL = event.target.result;
+
+            count++;
+            const table = document.getElementById("studentTable");
+            const row = table.insertRow();
+            row.innerHTML = `
+        <td>${count}</td>
+ <td>${name}</td>
+        <td>${age}</td>
+        <td><img src="${imageURL}" alt="student image"></td>
+      `;
+            document.getElementById("studentForm").reset();
+            errorDiv.textContent = "";
+          };
+          reader.readAsDataURL(file); // แปลงไฟล์ภาพเป็น URL
+        });
+    </script>
+  </body>
+</html>

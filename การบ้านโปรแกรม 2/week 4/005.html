@@ -1,0 +1,17 @@
+<table id="myTable" border="1">
+  <tr>
+    <th>ชื่อ</th>
+    <th>อายุ</th>
+  </tr>
+</table>
+<button onclick="addRow()">เพิ่มข้อมูล</button>
+<script>
+  function addRow() {
+    const table = document.getElementById("myTable");
+    const row = table.insertRow();
+    const cell1 = row.insertCell(0);
+    const cell2 = row.insertCell(1);
+    cell1.innerHTML = prompt("กรอกชื่อ:");
+    cell2.innerHTML = prompt("กรอกอายุ:");
+  }
+</script>
